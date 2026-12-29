@@ -121,10 +121,14 @@
         <button id="btn-next-level" class="btn-primary menu-btn">NEXT LEVEL</button>
       </div>
 
-      <div id="overlay-game-over" class="overlay menu-overlay">
-        <h2>THERMAL COLLAPSE</h2>
-        <p class="subtitle">You were consumed by the obsidian depths.</p>
-        <button id="btn-retry" class="btn-primary menu-btn">RETRY LEVEL</button>
+      <div id="overlay-game-over" class="overlay menu-overlay victory-popup">
+        <h2 class="game-title">GAME OVER!</h2>
+        <p class="subtitle">Your level has ended.</p>
+        <nav class="menu-buttons">
+          <button id="btn-retry" class="btn-primary menu-btn">TRY AGAIN</button>
+          <button id="btn-restart-gameover" class="btn-secondary menu-btn">RESTART LEVEL</button>
+          <button id="btn-gameover-menu" class="btn-danger menu-btn">MAIN MENU</button>
+        </nav>
       </div>
 
       <div id="overlay-victory" class="overlay menu-overlay victory-popup">

@@ -733,9 +733,23 @@ OT.Game = (function () {
   });
 
   document.getElementById("btn-retry").addEventListener("click", () => {
+    OT.Audio.click();
     loadLevel(currentLevelIndex);
     state = "playing";
     showOverlay(null);
+  });
+
+  document.getElementById("btn-restart-gameover").addEventListener("click", () => {
+    OT.Audio.click();
+    loadLevel(currentLevelIndex);
+    state = "playing";
+    showOverlay(null);
+  });
+
+  document.getElementById("btn-gameover-menu").addEventListener("click", () => {
+    OT.Audio.click();
+    state = "menu";
+    showOverlay("menu");
   });
 
   document.getElementById("btn-play-again").addEventListener("click", () => {
