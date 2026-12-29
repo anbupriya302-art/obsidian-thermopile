@@ -685,9 +685,35 @@ OT.Game = (function () {
   });
 
   document.getElementById("btn-restart-pause").addEventListener("click", () => {
+    OT.Audio.click();
     loadLevel(currentLevelIndex);
     state = "playing";
     showOverlay(null);
+  });
+
+  document.getElementById("btn-pause-settings").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("settings");
+  });
+
+  const btnPauseMusic = document.getElementById("btn-pause-music");
+  btnPauseMusic.addEventListener("click", () => {
+    OT.Audio.startMusic();
+    const curVol = OT.Audio.getMusicVolume();
+    if (curVol > 0) {
+      OT.Audio.setMusicVolume(0);
+      btnPauseMusic.textContent = "MUSIC OFF";
+    } else {
+      OT.Audio.setMusicVolume(0.5);
+      btnPauseMusic.textContent = "MUSIC ON";
+    }
+    OT.Audio.click();
+  });
+
+  document.getElementById("btn-pause-menu").addEventListener("click", () => {
+    OT.Audio.click();
+    state = "menu";
+    showOverlay("menu");
   });
 
   document.getElementById("btn-next-level").addEventListener("click", () => {
