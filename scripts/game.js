@@ -60,6 +60,7 @@ OT.Game = (function () {
       name: raw.name,
       bgTop: raw.bgTop || "#140e1f",
       bgBottom: raw.bgBottom || "#2a1629",
+      disableWind: !!raw.disableWind,
       spawn: { ...raw.spawn },
       portal: { ...raw.portal },
       platforms: raw.platforms.map((p) => ({
@@ -200,21 +201,25 @@ OT.Game = (function () {
 
     levelTimer += dt;
 
-    // Periodic wind gust cycle
-    wind.timer -= dt;
-    if (wind.timer <= 0) {
-      if (wind.phase === "calm") {
-        wind.phase = "warning";
-        wind.timer = 2.2;
-        wind.dir = Math.random() < 0.5 ? 1 : -1;
-      } else if (wind.phase === "warning") {
-        wind.phase = "gust";
-        wind.timer = 3.5;
-        OT.Audio.wind();
-      } else {
-        wind.phase = "calm";
-        wind.timer = 6.0;
+    // Periodic wind gust cycle (disabled in calm tutorial levels)
+    if (!levelData.disableWind) {
+      wind.timer -= dt;
+      if (wind.timer <= 0) {
+        if (wind.phase === "calm") {
+          wind.phase = "warning";
+          wind.timer = 2.2;
+          wind.dir = Math.random() < 0.5 ? 1 : -1;
+        } else if (wind.phase === "warning") {
+          wind.phase = "gust";
+          wind.timer = 3.5;
+          OT.Audio.wind();
+        } else {
+          wind.phase = "calm";
+          wind.timer = 6.0;
+        }
       }
+    } else {
+      wind.phase = "calm";
     }
 
     updateMovingPlatforms(dt);
