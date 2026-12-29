@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian Thermopile — 2D Adventure</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="game-container">
+    <header id="hud">
+      <div class="hud-group">
+        <span class="hud-label">LEVEL</span>
+        <span id="hud-level" class="hud-value">1 / 5</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">ZONE</span>
+        <span id="hud-zone" class="hud-value">Ashfall Outskirts</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">CRYSTALS</span>
+        <span id="hud-crystals" class="hud-value">0 / 0</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">HEALTH</span>
+        <div id="hud-health-bar">
+          <div id="hud-health-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div id="canvas-wrapper">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <div id="overlay-menu" class="overlay active">
+        <h1>OBSIDIAN THERMOPILE</h1>
+        <p class="subtitle">Harness the thermal crystals. Escape the volcanic depths.</p>
+        <div class="controls-box">
+          <p><strong>Move:</strong> A / D or Left / Right Arrows</p>
+          <p><strong>Jump:</strong> W, Up Arrow, or Space</p>
+          <p><strong>Pause:</strong> P or Esc &nbsp;|&nbsp; <strong>Restart:</strong> R</p>
+        </div>
+        <button id="btn-start" class="btn-primary">Start Adventure</button>
+      </div>
+
+      <div id="overlay-pause" class="overlay">
+        <h2>PAUSED</h2>
+        <button id="btn-resume" class="btn-primary">Resume</button>
+        <button id="btn-restart-pause" class="btn-secondary">Restart Level</button>
+      </div>
+
+      <div id="overlay-level-complete" class="overlay">
+        <h2>LEVEL COMPLETE</h2>
+        <p id="level-complete-msg">Thermal conduit stabilized!</p>
+        <button id="btn-next-level" class="btn-primary">Next Level</button>
+      </div>
+
+      <div id="overlay-game-over" class="overlay">
+        <h2>THERMAL COLLAPSE</h2>
+        <p>You were consumed by the obsidian depths.</p>
+        <button id="btn-retry" class="btn-primary">Retry Level</button>
+      </div>
+
+      <div id="overlay-victory" class="overlay">
+        <h1>THERMOPILE MASTERED!</h1>
+        <p>You conquered all 5 levels of the Obsidian Thermopile.</p>
+        <button id="btn-play-again" class="btn-primary">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="scripts/utils.js"></script>
+  <script src="scripts/audio.js"></script>
+  <script src="scripts/input.js"></script>
+  <script src="scripts/entities.js"></script>
+  <script src="scripts/player.js"></script>
+
+  <!-- Game Levels -->
+  <script src="levels/level1.js"></script>
+  <script src="levels/level2.js"></script>
+  <script src="levels/level3.js"></script>
+  <script src="levels/level4.js"></script>
+  <script src="levels/level5.js"></script>
+  <script src="levels/levels.js"></script>
+
+  <!-- Main Game Loop -->
+  <script src="scripts/game.js"></script>
+</body>
+</html>

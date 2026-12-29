@@ -1,0 +1,24 @@
+window.OT = window.OT || {};
+
+OT.Level1 = {
+  name: "Ashfall Outskirts",
+  bgTop: "#140e1f",
+  bgBottom: "#2b1629",
+  spawn: { x: 50, y: 420 },
+  portal: { x: 880, y: 170, w: 38, h: 52 },
+  platforms: [
+    { x: 0, y: 490, w: 320, h: 50 },
+    { x: 370, y: 450, w: 180, h: 24 },
+    { x: 600, y: 390, w: 180, h: 24 },
+    { x: 420, y: 310, w: 150, h: 24 },
+    { x: 640, y: 230, w: 320, h: 24 }
+  ],
+  hazards: [
+    { x: 430, y: 434, w: 48, h: 16 }
+  ],
+  crystals: [
+    { x: 250, y: 455 },
+    { x: 680, y: 355 },
+    { x: 485, y: 275 }
+  ]
+};
