@@ -5,10 +5,12 @@ OT.Game = (function () {
   const ctx = canvas.getContext("2d");
 
   const hudLevel = document.getElementById("hud-level");
-  const hudZone = document.getElementById("hud-zone");
   const hudCrystals = document.getElementById("hud-crystals");
   const hudTokens = document.getElementById("hud-tokens");
+  const hudHeat = document.getElementById("hud-heat");
+  const hudTimer = document.getElementById("hud-timer");
   const hudHealthFill = document.getElementById("hud-health-fill");
+  const hudBtnSound = document.getElementById("hud-btn-sound");
 
   const overlays = {
     menu: document.getElementById("overlay-menu"),
@@ -30,6 +32,8 @@ OT.Game = (function () {
   let feedbackPopups = [];
   let emberBursts = [];
   let wind = { phase: "calm", timer: 6, dir: 1 };
+  let levelTimer = 0;
+  let heatLevel = 0;
 
   function addFeedback(text, x, y, color) {
     feedbackPopups.push({
@@ -110,19 +114,32 @@ OT.Game = (function () {
     feedbackPopups = [];
     emberBursts = [];
     wind = { phase: "calm", timer: 6, dir: 1 };
+    levelTimer = 0;
+    heatLevel = 0;
 
     player = new OT.Player(levelData.spawn.x, levelData.spawn.y);
     updateHUD();
   }
 
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
   function updateHUD() {
     if (!levelData || !player) return;
-    hudLevel.textContent = `${currentLevelIndex + 1} / ${OT.Levels.length}`;
-    hudZone.textContent = levelData.name;
+    hudLevel.textContent = `${currentLevelIndex + 1}/${OT.Levels.length}`;
     const collected = levelData.crystals.filter((c) => c.collected).length;
-    hudCrystals.textContent = `${collected} / ${levelData.crystals.length}`;
+    hudCrystals.textContent =
+      collected === levelData.crystals.length
+        ? "OPEN"
+        : `${collected}/${levelData.crystals.length}`;
     hudTokens.textContent = `${player.energyTokens}`;
+    hudHeat.textContent = `${heatLevel}`;
+    hudTimer.textContent = formatTime(levelTimer);
     hudHealthFill.style.width = `${(player.health / player.maxHealth) * 100}%`;
+    hudBtnSound.textContent = OT.Audio.isMuted() ? "🔇" : "🔊";
   }
 
   function updateMovingPlatforms(dt) {
@@ -180,6 +197,8 @@ OT.Game = (function () {
     OT.Environment.update(dt, canvas.width, canvas.height, wind);
 
     if (state !== "playing") return;
+
+    levelTimer += dt;
 
     // Periodic wind gust cycle
     wind.timer -= dt;
@@ -315,6 +334,7 @@ OT.Game = (function () {
       }
       if (e.timer > 0 && OT.Utils.aabbOverlap(player, e)) {
         e.collected = true;
+        heatLevel += e.energy;
         player.triggerInteract();
         OT.Audio.collect();
         addFeedback(`+${e.energy} HEAT`, e.x + e.w / 2, e.y - 10, "#ff9f43");
@@ -529,6 +549,35 @@ OT.Game = (function () {
 
   document.getElementById("input-volume").addEventListener("input", (e) => {
     OT.Audio.setVolume(Number(e.target.value) / 100);
+  });
+
+  // HUD Quick Action buttons
+  document.getElementById("hud-btn-pause").addEventListener("click", () => {
+    OT.Audio.click();
+    if (state === "playing") {
+      state = "paused";
+      showOverlay("pause");
+    } else if (state === "paused") {
+      state = "playing";
+      showOverlay(null);
+    }
+  });
+
+  document.getElementById("hud-btn-restart").addEventListener("click", () => {
+    OT.Audio.click();
+    if (state === "playing" || state === "paused" || state === "gameOver") {
+      loadLevel(currentLevelIndex);
+      state = "playing";
+      showOverlay(null);
+    }
+  });
+
+  hudBtnSound.addEventListener("click", () => {
+    const nextMuted = !OT.Audio.isMuted();
+    OT.Audio.setMuted(nextMuted);
+    btnToggleSound.textContent = nextMuted ? "OFF" : "ON";
+    hudBtnSound.textContent = nextMuted ? "🔇" : "🔊";
+    if (!nextMuted) OT.Audio.click();
   });
 
   document.getElementById("btn-resume").addEventListener("click", () => {
