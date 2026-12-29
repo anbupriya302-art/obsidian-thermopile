@@ -2,10 +2,22 @@ window.OT = window.OT || {};
 
 OT.Entities = {
   drawPlatform(ctx, p) {
-    ctx.fillStyle = p.moving ? "#3d2c54" : "#261d33";
+    // Dark obsidian body
+    ctx.fillStyle = p.moving ? "#2c1e3d" : "#181124";
     ctx.fillRect(p.x, p.y, p.w, p.h);
 
-    ctx.fillStyle = p.moving ? "#ff9f43" : "#5e447d";
+    // Glassy obsidian facet highlight
+    ctx.fillStyle = "rgba(155, 114, 207, 0.14)";
+    ctx.beginPath();
+    ctx.moveTo(p.x + 6, p.y + 4);
+    ctx.lineTo(p.x + p.w * 0.45, p.y + 4);
+    ctx.lineTo(p.x + p.w * 0.3, p.y + p.h);
+    ctx.lineTo(p.x + 6, p.y + p.h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Top edge rim
+    ctx.fillStyle = p.moving ? "#ff9f43" : "#6c4b8f";
     ctx.fillRect(p.x, p.y, p.w, 4);
   },
 

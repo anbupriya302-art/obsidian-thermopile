@@ -99,6 +99,8 @@ OT.Game = (function () {
       showOverlay(null);
     }
 
+    OT.Environment.update(dt, canvas.width, canvas.height);
+
     if (state !== "playing") return;
 
     updateMovingPlatforms(dt);
@@ -146,11 +148,8 @@ OT.Game = (function () {
   function render(time) {
     if (!levelData) return;
 
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, levelData.bgTop);
-    grad.addColorStop(1, levelData.bgBottom);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const cameraX = player ? player.x * 0.35 : 0;
+    OT.Environment.render(ctx, canvas.width, canvas.height, cameraX, time, levelData);
 
     for (const p of levelData.platforms) {
       OT.Entities.drawPlatform(ctx, p);
