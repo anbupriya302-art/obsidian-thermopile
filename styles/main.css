@@ -232,6 +232,46 @@ body {
   font-weight: 700;
 }
 
+.level-status {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  margin-top: 2px;
+}
+
+.level-card.unlocked {
+  border-color: #ff9f43;
+}
+
+.level-card.unlocked .level-status {
+  color: #ff9f43;
+}
+
+.level-card.completed {
+  border-color: #2ed573;
+  background: rgba(24, 48, 38, 0.85);
+}
+
+.level-card.completed .level-status {
+  color: #2ed573;
+}
+
+.level-card.locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-color: #4a355c;
+}
+
+.level-card.locked:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #4a355c;
+}
+
+.level-card.locked .level-status {
+  color: #b8a3cc;
+}
+
 .menu-divider {
   border: none;
   border-top: 1px solid #573d70;

@@ -404,6 +404,7 @@ OT.Game = (function () {
     // Check portal
     const allCollected = levelData.crystals.every((c) => c.collected);
     if (allCollected && OT.Utils.aabbOverlap(player, levelData.portal)) {
+      markLevelComplete(currentLevelIndex);
       if (currentLevelIndex + 1 < OT.Levels.length) {
         OT.Audio.portal();
         state = "levelComplete";
@@ -484,20 +485,71 @@ OT.Game = (function () {
     requestAnimationFrame(loop);
   }
 
-  // Populate Level Select
+  const STORAGE_KEY = "obsidian_thermopile_progress";
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved.unlocked === "number" && Array.isArray(saved.completed)) {
+        return saved;
+      }
+    } catch (_) {}
+    return { unlocked: 1, completed: [] };
+  }
+
+  let progress = loadProgress();
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch (_) {}
+  }
+
+  function markLevelComplete(idx) {
+    if (!progress.completed.includes(idx)) {
+      progress.completed.push(idx);
+    }
+    const nextUnlocked = Math.min(OT.Levels.length, idx + 2);
+    if (nextUnlocked > progress.unlocked) {
+      progress.unlocked = nextUnlocked;
+    }
+    saveProgress();
+    renderLevelSelect();
+  }
+
+  // Populate Level Select with locked / unlocked / completed indicators
   const levelGrid = document.getElementById("level-select-grid");
-  OT.Levels.forEach((lvl, idx) => {
-    const card = document.createElement("button");
-    card.className = "level-card menu-btn";
-    card.innerHTML = `<span class="level-card-num">LEVEL ${idx + 1}</span><span class="level-card-name">${lvl.name}</span>`;
-    card.addEventListener("click", () => {
-      OT.Audio.click();
-      loadLevel(idx);
-      state = "playing";
-      showOverlay(null);
+
+  function renderLevelSelect() {
+    levelGrid.innerHTML = "";
+    OT.Levels.forEach((lvl, idx) => {
+      const isCompleted = progress.completed.includes(idx);
+      const isUnlocked = idx + 1 <= progress.unlocked;
+      const statusClass = isCompleted ? "completed" : isUnlocked ? "unlocked" : "locked";
+      const statusText = isCompleted ? "✓ COMPLETED" : isUnlocked ? "● UNLOCKED" : "🔒 LOCKED";
+
+      const card = document.createElement("button");
+      card.className = `level-card menu-btn ${statusClass}`;
+      card.disabled = !isUnlocked;
+      card.innerHTML =
+        `<span class="level-card-num">LEVEL ${idx + 1}</span>` +
+        `<span class="level-card-name">${lvl.name}</span>` +
+        `<span class="level-status">${statusText}</span>`;
+
+      if (isUnlocked) {
+        card.addEventListener("click", () => {
+          OT.Audio.click();
+          loadLevel(idx);
+          state = "playing";
+          showOverlay(null);
+        });
+        card.addEventListener("mouseenter", () => OT.Audio.hover());
+      }
+      levelGrid.appendChild(card);
     });
-    levelGrid.appendChild(card);
-  });
+  }
+
+  renderLevelSelect();
 
   // Menu & Sub-menu Button bindings
   document.getElementById("btn-start").addEventListener("click", () => {
