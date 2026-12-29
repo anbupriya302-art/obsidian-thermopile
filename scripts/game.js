@@ -426,12 +426,22 @@ OT.Game = (function () {
     const allCollected = levelData.crystals.every((c) => c.collected);
     if (allCollected && OT.Utils.aabbOverlap(player, levelData.portal)) {
       markLevelComplete(currentLevelIndex);
+      OT.Audio.victory();
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36;
+        const speed = 70 + Math.random() * 140;
+        emberBursts.push({
+          x: levelData.portal.x + levelData.portal.w / 2,
+          y: levelData.portal.y + levelData.portal.h / 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.4
+        });
+      }
       if (currentLevelIndex + 1 < OT.Levels.length) {
-        OT.Audio.portal();
         state = "levelComplete";
         showOverlay("levelComplete");
       } else {
-        OT.Audio.victory();
         state = "victory";
         showOverlay("victory");
       }
