@@ -33,6 +33,7 @@ OT.Player = class Player {
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
     this.energyTokens = 0;
+    this.stepTimer = 0;
   }
 
   triggerInteract() {
@@ -168,8 +169,14 @@ OT.Player = class Player {
       this.animState = this.vy < 0 ? "jump" : "fall";
     } else if (Math.abs(this.vx) > 10) {
       this.animState = isRunning ? "run" : "walk";
+      this.stepTimer -= dt;
+      if (this.stepTimer <= 0) {
+        OT.Audio.walk();
+        this.stepTimer = isRunning ? 0.22 : 0.34;
+      }
     } else {
       this.animState = "idle";
+      this.stepTimer = 0;
     }
   }
 

@@ -210,6 +210,7 @@ OT.Game = (function () {
       } else if (wind.phase === "warning") {
         wind.phase = "gust";
         wind.timer = 3.5;
+        OT.Audio.wind();
       } else {
         wind.phase = "calm";
         wind.timer = 6.0;
@@ -238,7 +239,7 @@ OT.Game = (function () {
 
       if (nearT && OT.Input.interactPressed() && !t.active) {
         t.active = true;
-        OT.Audio.click();
+        OT.Audio.thermopile();
         addFeedback("THERMOPILE ACTIVATED", t.x + t.w / 2, t.y - 14, "#ffb86c");
       }
 
@@ -246,7 +247,7 @@ OT.Game = (function () {
         t.harvested = true;
         player.energyTokens += 1;
         handledTokenKey = true;
-        OT.Audio.collect();
+        OT.Audio.tokenPickup();
         addFeedback("+1 ENERGY TOKEN", t.x + t.w / 2, t.y - 14, "#2ed573");
       }
     }
@@ -270,7 +271,7 @@ OT.Game = (function () {
           d.power += 1;
           if (d.power >= d.required) {
             d.open = true;
-            OT.Audio.portal();
+            OT.Audio.doorOpen();
             addFeedback("DOOR UNLOCKED!", d.x + d.w / 2, d.y - 14, "#2ed573");
           } else {
             OT.Audio.click();
@@ -295,7 +296,7 @@ OT.Game = (function () {
         collected: false,
         dropCooldown: 0.45
       });
-      OT.Audio.click();
+      OT.Audio.tokenDrop();
       addFeedback("TOKEN DROPPED", player.x + player.w / 2, player.y - 10, "#ffb86c");
     }
 
@@ -321,7 +322,7 @@ OT.Game = (function () {
         tok.collected = true;
         player.energyTokens += 1;
         player.triggerInteract();
-        OT.Audio.collect();
+        OT.Audio.tokenPickup();
         addFeedback("+1 TOKEN COLLECTED", tok.x + tok.w / 2, tok.y - 10, "#2ed573");
       }
     }
@@ -388,6 +389,7 @@ OT.Game = (function () {
 
     // Check death
     if (player.health <= 0) {
+      OT.Audio.gameOver();
       state = "gameOver";
       showOverlay("gameOver");
       updateHUD();
@@ -397,11 +399,12 @@ OT.Game = (function () {
     // Check portal
     const allCollected = levelData.crystals.every((c) => c.collected);
     if (allCollected && OT.Utils.aabbOverlap(player, levelData.portal)) {
-      OT.Audio.portal();
       if (currentLevelIndex + 1 < OT.Levels.length) {
+        OT.Audio.portal();
         state = "levelComplete";
         showOverlay("levelComplete");
       } else {
+        OT.Audio.victory();
         state = "victory";
         showOverlay("victory");
       }
@@ -547,8 +550,18 @@ OT.Game = (function () {
     if (!nextMuted) OT.Audio.click();
   });
 
+  document.getElementById("input-music-volume").addEventListener("input", (e) => {
+    OT.Audio.startMusic();
+    OT.Audio.setMusicVolume(Number(e.target.value) / 100);
+  });
+
   document.getElementById("input-volume").addEventListener("input", (e) => {
     OT.Audio.setVolume(Number(e.target.value) / 100);
+  });
+
+  // Hover sound for all buttons
+  document.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("mouseenter", () => OT.Audio.hover());
   });
 
   // HUD Quick Action buttons
