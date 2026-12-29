@@ -11,6 +11,10 @@ OT.Game = (function () {
 
   const overlays = {
     menu: document.getElementById("overlay-menu"),
+    levelSelect: document.getElementById("overlay-level-select"),
+    howToPlay: document.getElementById("overlay-how-to-play"),
+    settings: document.getElementById("overlay-settings"),
+    exit: document.getElementById("overlay-exit"),
     pause: document.getElementById("overlay-pause"),
     levelComplete: document.getElementById("overlay-level-complete"),
     gameOver: document.getElementById("overlay-game-over"),
@@ -148,7 +152,7 @@ OT.Game = (function () {
   function render(time) {
     if (!levelData) return;
 
-    const cameraX = player ? player.x * 0.35 : 0;
+    const cameraX = state === "playing" && player ? player.x * 0.35 : time * 0.025;
     OT.Environment.render(ctx, canvas.width, canvas.height, cameraX, time, levelData);
 
     for (const p of levelData.platforms) {
@@ -180,11 +184,79 @@ OT.Game = (function () {
     requestAnimationFrame(loop);
   }
 
-  // Button bindings
+  // Populate Level Select
+  const levelGrid = document.getElementById("level-select-grid");
+  OT.Levels.forEach((lvl, idx) => {
+    const card = document.createElement("button");
+    card.className = "level-card menu-btn";
+    card.innerHTML = `<span class="level-card-num">LEVEL ${idx + 1}</span><span class="level-card-name">${lvl.name}</span>`;
+    card.addEventListener("click", () => {
+      OT.Audio.click();
+      loadLevel(idx);
+      state = "playing";
+      showOverlay(null);
+    });
+    levelGrid.appendChild(card);
+  });
+
+  // Menu & Sub-menu Button bindings
   document.getElementById("btn-start").addEventListener("click", () => {
+    OT.Audio.click();
     loadLevel(0);
     state = "playing";
     showOverlay(null);
+  });
+
+  document.getElementById("btn-level-select").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("levelSelect");
+  });
+
+  document.getElementById("btn-how-to-play").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("howToPlay");
+  });
+
+  document.getElementById("btn-settings").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("settings");
+  });
+
+  document.getElementById("btn-exit").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("exit");
+  });
+
+  document.getElementById("btn-back-levels").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("menu");
+  });
+
+  document.getElementById("btn-back-howto").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("menu");
+  });
+
+  document.getElementById("btn-back-settings").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("menu");
+  });
+
+  document.getElementById("btn-return-menu").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("menu");
+  });
+
+  const btnToggleSound = document.getElementById("btn-toggle-sound");
+  btnToggleSound.addEventListener("click", () => {
+    const nextMuted = !OT.Audio.isMuted();
+    OT.Audio.setMuted(nextMuted);
+    btnToggleSound.textContent = nextMuted ? "OFF" : "ON";
+    if (!nextMuted) OT.Audio.click();
+  });
+
+  document.getElementById("input-volume").addEventListener("input", (e) => {
+    OT.Audio.setVolume(Number(e.target.value) / 100);
   });
 
   document.getElementById("btn-resume").addEventListener("click", () => {

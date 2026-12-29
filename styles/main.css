@@ -105,6 +105,134 @@ body {
   display: flex;
 }
 
+.menu-overlay {
+  background: radial-gradient(circle at center, rgba(20, 12, 30, 0.45), rgba(10, 7, 16, 0.78));
+  backdrop-filter: blur(2px);
+}
+
+.title-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #ffb86c;
+  background: rgba(255, 107, 53, 0.16);
+  border: 1px solid rgba(255, 159, 67, 0.45);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.game-title {
+  font-size: 2.8rem;
+  letter-spacing: 4px;
+  color: #ff9f43;
+  text-shadow: 0 0 20px rgba(255, 107, 53, 0.8), 0 4px 10px rgba(0, 0, 0, 0.8);
+  animation: titlePulse 3s ease-in-out infinite;
+}
+
+@keyframes titlePulse {
+  0%, 100% {
+    text-shadow: 0 0 18px rgba(255, 107, 53, 0.7), 0 4px 10px rgba(0, 0, 0, 0.8);
+  }
+  50% {
+    text-shadow: 0 0 30px rgba(255, 159, 67, 1), 0 4px 12px rgba(0, 0, 0, 0.9);
+  }
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 240px;
+}
+
+.menu-btn {
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 1.2px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.menu-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 16px rgba(255, 140, 50, 0.45);
+}
+
+.menu-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-danger {
+  background: #3d1c2a;
+  color: #ffd6dc;
+  border: 1px solid #7a334a;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  width: min(560px, 90%);
+}
+
+.level-card {
+  background: rgba(38, 28, 51, 0.88);
+  border: 1px solid #6b4875;
+  color: #f3e9dc;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.level-card:hover {
+  border-color: #ff9f43;
+  box-shadow: 0 0 14px rgba(255, 159, 67, 0.35);
+}
+
+.level-card-num {
+  font-size: 0.72rem;
+  color: #ff9f43;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.level-card-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.menu-divider {
+  border: none;
+  border-top: 1px solid #573d70;
+  margin: 8px 0;
+}
+
+.settings-box {
+  background: rgba(38, 28, 51, 0.88);
+  border: 1px solid #573d70;
+  border-radius: 8px;
+  padding: 16px 22px;
+  width: min(360px, 90%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.setting-row input[type="range"] {
+  accent-color: #ff9f43;
+  cursor: pointer;
+}
+
 .overlay h1 {
   font-size: 2.6rem;
   letter-spacing: 3px;

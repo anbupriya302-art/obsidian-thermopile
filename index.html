@@ -32,15 +32,57 @@
     <div id="canvas-wrapper">
       <canvas id="game-canvas" width="960" height="540"></canvas>
 
-      <div id="overlay-menu" class="overlay active">
-        <h1>OBSIDIAN THERMOPILE</h1>
+      <div id="overlay-menu" class="overlay menu-overlay active">
+        <div class="title-badge">VOLCANIC 2D ADVENTURE</div>
+        <h1 class="game-title">OBSIDIAN THERMOPILE</h1>
         <p class="subtitle">Harness the thermal crystals. Escape the volcanic depths.</p>
+        <nav class="menu-buttons">
+          <button id="btn-start" class="btn-primary menu-btn">PLAY GAME</button>
+          <button id="btn-level-select" class="btn-secondary menu-btn">LEVEL SELECT</button>
+          <button id="btn-how-to-play" class="btn-secondary menu-btn">HOW TO PLAY</button>
+          <button id="btn-settings" class="btn-secondary menu-btn">SETTINGS</button>
+          <button id="btn-exit" class="btn-danger menu-btn">EXIT / BACK</button>
+        </nav>
+      </div>
+
+      <div id="overlay-level-select" class="overlay menu-overlay">
+        <h2>SELECT LEVEL</h2>
+        <div id="level-select-grid" class="level-grid"></div>
+        <button id="btn-back-levels" class="btn-secondary menu-btn">BACK</button>
+      </div>
+
+      <div id="overlay-how-to-play" class="overlay menu-overlay">
+        <h2>HOW TO PLAY</h2>
         <div class="controls-box">
-          <p><strong>Move:</strong> A / D or Left / Right Arrows</p>
-          <p><strong>Jump:</strong> W, Up Arrow, or Space</p>
+          <p><strong>Move:</strong> A / D or Left / Right Arrow Keys</p>
+          <p><strong>Jump:</strong> W, Up Arrow, or Spacebar</p>
           <p><strong>Pause:</strong> P or Esc &nbsp;|&nbsp; <strong>Restart:</strong> R</p>
+          <hr class="menu-divider" />
+          <p>Collect all <strong>Thermal Crystals</strong> in each zone to unlock the green <strong>Exit Portal</strong>.</p>
+          <p>Avoid obsidian spikes and molten lava below!</p>
         </div>
-        <button id="btn-start" class="btn-primary">Start Adventure</button>
+        <button id="btn-back-howto" class="btn-secondary menu-btn">BACK</button>
+      </div>
+
+      <div id="overlay-settings" class="overlay menu-overlay">
+        <h2>SETTINGS</h2>
+        <div class="settings-box">
+          <div class="setting-row">
+            <span>Sound Effects</span>
+            <button id="btn-toggle-sound" class="btn-primary">ON</button>
+          </div>
+          <div class="setting-row">
+            <span>Master Volume</span>
+            <input id="input-volume" type="range" min="0" max="100" value="100" />
+          </div>
+        </div>
+        <button id="btn-back-settings" class="btn-secondary menu-btn">BACK</button>
+      </div>
+
+      <div id="overlay-exit" class="overlay menu-overlay">
+        <h2>QUITTING QUARRY</h2>
+        <p class="subtitle">Thanks for playing Obsidian Thermopile!</p>
+        <button id="btn-return-menu" class="btn-primary menu-btn">RETURN TO MENU</button>
       </div>
 
       <div id="overlay-pause" class="overlay">
