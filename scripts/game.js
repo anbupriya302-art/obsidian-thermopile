@@ -7,6 +7,7 @@ OT.Game = (function () {
   const hudLevel = document.getElementById("hud-level");
   const hudZone = document.getElementById("hud-zone");
   const hudCrystals = document.getElementById("hud-crystals");
+  const hudTokens = document.getElementById("hud-tokens");
   const hudHealthFill = document.getElementById("hud-health-fill");
 
   const overlays = {
@@ -26,6 +27,17 @@ OT.Game = (function () {
   let levelData = null;
   let player = null;
   let lastTime = 0;
+  let feedbackPopups = [];
+
+  function addFeedback(text, x, y, color) {
+    feedbackPopups.push({
+      text,
+      x,
+      y,
+      color: color || "#ff9f43",
+      life: 1.3
+    });
+  }
 
   function showOverlay(name) {
     Object.values(overlays).forEach((el) => el.classList.remove("active"));
@@ -56,8 +68,24 @@ OT.Game = (function () {
         respawnTimer: 2.5
       })),
       hazards: raw.hazards.map((h) => ({ ...h })),
-      crystals: raw.crystals.map((c) => ({ ...c, w: 18, h: 20, collected: false }))
+      crystals: raw.crystals.map((c) => ({ ...c, w: 18, h: 20, collected: false })),
+      thermopiles: (raw.thermopiles || []).map((t) => ({
+        w: 34,
+        h: 44,
+        active: false,
+        heat: 0,
+        harvested: false,
+        ...t
+      })),
+      doors: (raw.doors || []).map((d) => ({
+        w: 22,
+        h: 76,
+        open: false,
+        ...d
+      }))
     };
+
+    feedbackPopups = [];
 
     player = new OT.Player(levelData.spawn.x, levelData.spawn.y);
     updateHUD();
@@ -69,6 +97,7 @@ OT.Game = (function () {
     hudZone.textContent = levelData.name;
     const collected = levelData.crystals.filter((c) => c.collected).length;
     hudCrystals.textContent = `${collected} / ${levelData.crystals.length}`;
+    hudTokens.textContent = `${player.energyTokens}`;
     hudHealthFill.style.width = `${(player.health / player.maxHealth) * 100}%`;
   }
 
@@ -129,7 +158,66 @@ OT.Game = (function () {
     if (state !== "playing") return;
 
     updateMovingPlatforms(dt);
-    player.update(dt, levelData.platforms, canvas.width, canvas.height);
+    const solidObstacles = levelData.platforms.concat(
+      levelData.doors.filter((d) => !d.open)
+    );
+    player.update(dt, solidObstacles, canvas.width, canvas.height);
+
+    // Update thermopile heat harvesting & interactions
+    for (const t of levelData.thermopiles) {
+      if (t.active && !t.harvested && t.heat < 100) {
+        t.heat = Math.min(100, t.heat + 85 * dt);
+        if (t.heat >= 100) {
+          addFeedback("HEAT HARVESTED!", t.x + t.w / 2, t.y - 14, "#ff9f43");
+        }
+      }
+
+      const nearT =
+        Math.abs(player.x + player.w / 2 - (t.x + t.w / 2)) < 54 &&
+        Math.abs(player.y + player.h - (t.y + t.h)) < 48;
+
+      if (nearT && OT.Input.interactPressed() && !t.active) {
+        t.active = true;
+        OT.Audio.click();
+        addFeedback("THERMOPILE ACTIVATED", t.x + t.w / 2, t.y - 14, "#ffb86c");
+      }
+
+      if (nearT && OT.Input.tokenPressed() && t.active && t.heat >= 100 && !t.harvested) {
+        t.harvested = true;
+        player.energyTokens += 1;
+        OT.Audio.collect();
+        addFeedback("+1 ENERGY TOKEN", t.x + t.w / 2, t.y - 14, "#2ed573");
+      }
+    }
+
+    // Auxiliary doors
+    for (const d of levelData.doors) {
+      if (d.open) continue;
+      const nearD =
+        Math.abs(player.x + player.w / 2 - (d.x + d.w / 2)) < 56 &&
+        Math.abs(player.y + player.h - (d.y + d.h)) < 60;
+
+      if (nearD && (OT.Input.tokenPressed() || OT.Input.interactPressed())) {
+        if (player.energyTokens > 0) {
+          player.energyTokens -= 1;
+          d.open = true;
+          OT.Audio.portal();
+          addFeedback("DOOR POWERED!", d.x + d.w / 2, d.y - 14, "#2ed573");
+        } else {
+          OT.Audio.hurt();
+          addFeedback("NEED ENERGY TOKEN", d.x + d.w / 2, d.y - 14, "#ff4757");
+        }
+      }
+    }
+
+    // Update floating feedback popups
+    for (let i = feedbackPopups.length - 1; i >= 0; i--) {
+      feedbackPopups[i].y -= 28 * dt;
+      feedbackPopups[i].life -= dt;
+      if (feedbackPopups[i].life <= 0) {
+        feedbackPopups.splice(i, 1);
+      }
+    }
 
     // Check crystals
     for (const c of levelData.crystals) {
@@ -180,6 +268,12 @@ OT.Game = (function () {
     for (const p of levelData.platforms) {
       OT.Entities.drawPlatform(ctx, p, time);
     }
+    for (const t of levelData.thermopiles) {
+      OT.Entities.drawThermopile(ctx, t, time);
+    }
+    for (const d of levelData.doors) {
+      OT.Entities.drawDoor(ctx, d);
+    }
     for (const h of levelData.hazards) {
       OT.Entities.drawHazard(ctx, h);
     }
@@ -193,6 +287,17 @@ OT.Game = (function () {
     if (player) {
       player.draw(ctx);
     }
+
+    // Draw floating feedback popups
+    ctx.save();
+    ctx.font = "bold 13px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    for (const f of feedbackPopups) {
+      ctx.globalAlpha = Math.min(1, f.life);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.restore();
   }
 
   function loop(timestamp) {

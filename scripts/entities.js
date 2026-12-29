@@ -126,5 +126,46 @@ OT.Entities = {
     ctx.fillStyle = unlocked ? "rgba(46, 213, 115, 0.25)" : "rgba(116, 125, 140, 0.2)";
     ctx.fill();
     ctx.restore();
+  },
+
+  drawThermopile(ctx, t, time) {
+    // Base pedestal
+    ctx.fillStyle = "#261d33";
+    ctx.fillRect(t.x, t.y, t.w, t.h);
+    ctx.strokeStyle = t.active ? "#ff9f43" : "#6c4b8f";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(t.x, t.y, t.w, t.h);
+
+    // Vitric-edge glass core
+    const fillRatio = t.heat / 100;
+    const coreH = (t.h - 10) * fillRatio;
+    ctx.fillStyle = t.harvested ? "#747d8c" : "#ff6b35";
+    if (coreH > 0) {
+      ctx.fillRect(t.x + 6, t.y + t.h - 5 - coreH, t.w - 12, coreH);
+    }
+
+    // Cooling ember glow when active
+    if (t.active && !t.harvested) {
+      const pulse = 0.5 + Math.sin(time * 0.01) * 0.3;
+      ctx.fillStyle = `rgba(255, 159, 67, ${pulse})`;
+      ctx.fillRect(t.x + 4, t.y - 6, t.w - 8, 4);
+    }
+  },
+
+  drawDoor(ctx, d) {
+    if (d.open) {
+      ctx.fillStyle = "rgba(46, 213, 115, 0.15)";
+      ctx.fillRect(d.x, d.y, d.w, 8);
+      return;
+    }
+    ctx.fillStyle = "#2f1b25";
+    ctx.fillRect(d.x, d.y, d.w, d.h);
+    ctx.strokeStyle = "#ff4757";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(d.x, d.y, d.w, d.h);
+
+    // Energy lock indicator
+    ctx.fillStyle = "#ff4757";
+    ctx.fillRect(d.x + d.w / 2 - 4, d.y + d.h / 2 - 6, 8, 12);
   }
 };
