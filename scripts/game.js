@@ -17,6 +17,7 @@ OT.Game = (function () {
     levelSelect: document.getElementById("overlay-level-select"),
     howToPlay: document.getElementById("overlay-how-to-play"),
     settings: document.getElementById("overlay-settings"),
+    confirmReset: document.getElementById("overlay-confirm-reset"),
     exit: document.getElementById("overlay-exit"),
     pause: document.getElementById("overlay-pause"),
     levelComplete: document.getElementById("overlay-level-complete"),
@@ -530,16 +531,42 @@ OT.Game = (function () {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved && typeof saved.unlocked === "number" && Array.isArray(saved.completed)) {
-        return saved;
+        return {
+          unlocked: saved.unlocked,
+          completed: saved.completed,
+          bestScores: saved.bestScores || {},
+          settings: saved.settings || { muted: false, sfxVolume: 1, musicVolume: 0.5 }
+        };
       }
     } catch (_) {}
-    return { unlocked: 1, completed: [] };
+    return {
+      unlocked: 1,
+      completed: [],
+      bestScores: {},
+      settings: { muted: false, sfxVolume: 1, musicVolume: 0.5 }
+    };
   }
 
   let progress = loadProgress();
 
+  // Apply saved audio preferences on startup
+  OT.Audio.setMuted(progress.settings.muted);
+  OT.Audio.setVolume(progress.settings.sfxVolume);
+  OT.Audio.setMusicVolume(progress.settings.musicVolume);
+  const btnToggleSoundInit = document.getElementById("btn-toggle-sound");
+  if (btnToggleSoundInit) btnToggleSoundInit.textContent = progress.settings.muted ? "OFF" : "ON";
+  const inputVolInit = document.getElementById("input-volume");
+  if (inputVolInit) inputVolInit.value = Math.round(progress.settings.sfxVolume * 100);
+  const inputMusicInit = document.getElementById("input-music-volume");
+  if (inputMusicInit) inputMusicInit.value = Math.round(progress.settings.musicVolume * 100);
+
   function saveProgress() {
     try {
+      progress.settings = {
+        muted: OT.Audio.isMuted(),
+        sfxVolume: OT.Audio.getVolume(),
+        musicVolume: OT.Audio.getMusicVolume()
+      };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     } catch (_) {}
   }
@@ -547,6 +574,9 @@ OT.Game = (function () {
   function markLevelComplete(idx) {
     if (!progress.completed.includes(idx)) {
       progress.completed.push(idx);
+    }
+    if (!progress.bestScores[idx] || heatLevel > progress.bestScores[idx]) {
+      progress.bestScores[idx] = heatLevel;
     }
     const nextUnlocked = Math.min(OT.Levels.length, idx + 2);
     if (nextUnlocked > progress.unlocked) {
@@ -591,6 +621,37 @@ OT.Game = (function () {
   renderLevelSelect();
 
   // Menu & Sub-menu Button bindings
+  document.getElementById("btn-continue").addEventListener("click", () => {
+    OT.Audio.click();
+    const targetIdx = Math.max(0, Math.min(OT.Levels.length - 1, progress.unlocked - 1));
+    loadLevel(targetIdx);
+    state = "playing";
+    showOverlay(null);
+  });
+
+  document.getElementById("btn-reset-progress").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("confirmReset");
+  });
+
+  document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+    OT.Audio.click();
+    progress = {
+      unlocked: 1,
+      completed: [],
+      bestScores: {},
+      settings: { muted: false, sfxVolume: 1, musicVolume: 0.5 }
+    };
+    saveProgress();
+    renderLevelSelect();
+    showOverlay("menu");
+  });
+
+  document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+    OT.Audio.click();
+    showOverlay("settings");
+  });
+
   document.getElementById("btn-start").addEventListener("click", () => {
     OT.Audio.click();
     loadLevel(0);
