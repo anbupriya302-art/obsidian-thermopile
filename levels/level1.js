@@ -5,6 +5,7 @@ OT.Level1 = {
   bgTop: "#161024",
   bgBottom: "#2f192b",
   disableWind: true,
+  timeLimit: 120,
   spawn: { x: 50, y: 430 },
   portal: { x: 860, y: 330, w: 38, h: 52 },
   platforms: [

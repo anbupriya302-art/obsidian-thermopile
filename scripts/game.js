@@ -63,6 +63,7 @@ OT.Game = (function () {
       bgBottom: raw.bgBottom || "#2a1629",
       disableWind: !!raw.disableWind,
       windStrength: raw.windStrength || 120,
+      timeLimit: raw.timeLimit || 90,
       spawn: { ...raw.spawn },
       portal: { ...raw.portal },
       platforms: raw.platforms.map((p) => ({
@@ -141,7 +142,9 @@ OT.Game = (function () {
         : `${collected}/${levelData.crystals.length}`;
     hudTokens.textContent = `${player.energyTokens}`;
     hudHeat.textContent = `${heatLevel}`;
-    hudTimer.textContent = formatTime(levelTimer);
+    const remaining = Math.max(0, (levelData.timeLimit || 90) - levelTimer);
+    hudTimer.textContent = formatTime(remaining);
+    hudTimer.style.color = remaining <= 15 ? "#ff4757" : "#ff9f43";
     hudHealthFill.style.width = `${(player.health / player.maxHealth) * 100}%`;
     hudBtnSound.textContent = OT.Audio.isMuted() ? "🔇" : "🔊";
   }
@@ -203,6 +206,14 @@ OT.Game = (function () {
     if (state !== "playing") return;
 
     levelTimer += dt;
+    const remainingTime = Math.max(0, (levelData.timeLimit || 90) - levelTimer);
+    if (remainingTime <= 0) {
+      OT.Audio.gameOver();
+      state = "gameOver";
+      showOverlay("gameOver");
+      updateHUD();
+      return;
+    }
 
     // Periodic wind gust cycle (disabled in calm tutorial levels)
     if (!levelData.disableWind) {
