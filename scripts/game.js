@@ -660,6 +660,74 @@ OT.Game = (function () {
     btn.addEventListener("mouseenter", () => OT.Audio.hover());
   });
 
+  // Canvas mouse interaction for thermopiles & auxiliary doors (only during active gameplay)
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    if (state !== "playing" || !levelData) {
+      canvas.style.cursor = "default";
+      return;
+    }
+    const pos = getCanvasCoords(e);
+    const overThermopile = levelData.thermopiles.some(
+      (t) => pos.x >= t.x && pos.x <= t.x + t.w && pos.y >= t.y && pos.y <= t.y + t.h
+    );
+    const overDoor = levelData.doors.some(
+      (d) => !d.open && pos.x >= d.x - 18 && pos.x <= d.x + d.w && pos.y >= d.y && pos.y <= d.y + d.h
+    );
+    canvas.style.cursor = overThermopile || overDoor ? "pointer" : "default";
+  });
+
+  canvas.addEventListener("click", (e) => {
+    if (state !== "playing" || !levelData || !player) return;
+    const pos = getCanvasCoords(e);
+
+    // Click on thermopile to activate or harvest token
+    for (const t of levelData.thermopiles) {
+      if (pos.x >= t.x && pos.x <= t.x + t.w && pos.y >= t.y && pos.y <= t.y + t.h) {
+        if (!t.active) {
+          t.active = true;
+          OT.Audio.thermopile();
+          addFeedback("THERMOPILE ACTIVATED", t.x + t.w / 2, t.y - 14, "#ffb86c");
+        } else if (t.heat >= 100 && !t.harvested) {
+          t.harvested = true;
+          player.energyTokens += 1;
+          OT.Audio.tokenPickup();
+          addFeedback("+1 ENERGY TOKEN", t.x + t.w / 2, t.y - 14, "#2ed573");
+        }
+        return;
+      }
+    }
+
+    // Click on auxiliary door / receiver to transfer energy token
+    for (const d of levelData.doors) {
+      if (!d.open && pos.x >= d.x - 18 && pos.x <= d.x + d.w && pos.y >= d.y && pos.y <= d.y + d.h) {
+        if (player.energyTokens > 0) {
+          player.energyTokens -= 1;
+          d.power += 1;
+          if (d.power >= d.required) {
+            d.open = true;
+            OT.Audio.doorOpen();
+            addFeedback("DOOR UNLOCKED!", d.x + d.w / 2, d.y - 14, "#2ed573");
+          } else {
+            OT.Audio.click();
+            addFeedback(`CHARGED ${d.power}/${d.required}`, d.x + d.w / 2, d.y - 14, "#ff9f43");
+          }
+        } else {
+          OT.Audio.hurt();
+          addFeedback(`NEED ${d.required - d.power} ENERGY`, d.x + d.w / 2, d.y - 14, "#ff4757");
+        }
+        return;
+      }
+    }
+  });
+
   // HUD Quick Action buttons
   document.getElementById("hud-btn-pause").addEventListener("click", () => {
     OT.Audio.click();
