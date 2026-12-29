@@ -153,20 +153,41 @@ OT.Entities = {
   },
 
   drawDoor(ctx, d) {
-    if (d.open) {
-      ctx.fillStyle = "rgba(46, 213, 115, 0.15)";
-      ctx.fillRect(d.x, d.y, d.w, 8);
-      return;
-    }
-    ctx.fillStyle = "#2f1b25";
-    ctx.fillRect(d.x, d.y, d.w, d.h);
-    ctx.strokeStyle = "#ff4757";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(d.x, d.y, d.w, d.h);
+    const req = d.required || 1;
+    const pwr = d.power || 0;
+    const openProg = d.openProgress || 0;
 
-    // Energy lock indicator
-    ctx.fillStyle = "#ff4757";
-    ctx.fillRect(d.x + d.w / 2 - 4, d.y + d.h / 2 - 6, 8, 12);
+    // Sliding door panel
+    const remainingH = d.h * (1 - openProg);
+    if (remainingH > 2) {
+      ctx.fillStyle = "#2f1b25";
+      ctx.fillRect(d.x, d.y, d.w, remainingH);
+      ctx.strokeStyle = d.open ? "#2ed573" : "#ff4757";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(d.x, d.y, d.w, remainingH);
+
+      // Energy lock bar
+      if (!d.open) {
+        ctx.fillStyle = "#ff4757";
+        ctx.fillRect(d.x + d.w / 2 - 3, d.y + remainingH / 2 - 6, 6, 12);
+      }
+    }
+
+    // Energy receiver & switch beside the door
+    const rx = d.x - 16;
+    const ry = d.y + d.h - 26;
+    ctx.fillStyle = "#1d1529";
+    ctx.fillRect(rx, ry, 12, 26);
+    ctx.strokeStyle = d.open ? "#2ed573" : "#6c4b8f";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(rx, ry, 12, 26);
+
+    // Charge pips
+    for (let i = 0; i < req; i++) {
+      const pipY = ry + 20 - i * 8;
+      ctx.fillStyle = i < pwr ? "#2ed573" : "#4a355c";
+      ctx.fillRect(rx + 3, pipY, 6, 5);
+    }
   },
 
   drawCoolingEmber(ctx, e, time) {

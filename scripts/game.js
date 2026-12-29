@@ -82,7 +82,10 @@ OT.Game = (function () {
       doors: (raw.doors || []).map((d) => ({
         w: 22,
         h: 76,
+        required: d.required || 1,
+        power: 0,
         open: false,
+        openProgress: 0,
         ...d
       })),
       embers: (raw.embers || []).map((e) => ({
@@ -229,23 +232,34 @@ OT.Game = (function () {
       }
     }
 
-    // Auxiliary doors
+    // Auxiliary doors & energy receivers
     for (const d of levelData.doors) {
-      if (d.open) continue;
+      if (d.open) {
+        if (d.openProgress < 1) {
+          d.openProgress = Math.min(1, d.openProgress + dt * 2.2);
+        }
+        continue;
+      }
       const nearD =
-        Math.abs(player.x + player.w / 2 - (d.x + d.w / 2)) < 56 &&
+        Math.abs(player.x + player.w / 2 - (d.x + d.w / 2)) < 60 &&
         Math.abs(player.y + player.h - (d.y + d.h)) < 60;
 
       if (nearD && (OT.Input.tokenPressed() || OT.Input.interactPressed())) {
         handledTokenKey = true;
         if (player.energyTokens > 0) {
           player.energyTokens -= 1;
-          d.open = true;
-          OT.Audio.portal();
-          addFeedback("DOOR POWERED!", d.x + d.w / 2, d.y - 14, "#2ed573");
+          d.power += 1;
+          if (d.power >= d.required) {
+            d.open = true;
+            OT.Audio.portal();
+            addFeedback("DOOR UNLOCKED!", d.x + d.w / 2, d.y - 14, "#2ed573");
+          } else {
+            OT.Audio.click();
+            addFeedback(`CHARGED ${d.power}/${d.required}`, d.x + d.w / 2, d.y - 14, "#ff9f43");
+          }
         } else {
           OT.Audio.hurt();
-          addFeedback("NEED ENERGY TOKEN", d.x + d.w / 2, d.y - 14, "#ff4757");
+          addFeedback(`NEED ${d.required - d.power} ENERGY`, d.x + d.w / 2, d.y - 14, "#ff4757");
         }
       }
     }
