@@ -691,7 +691,8 @@ OT.Game = (function () {
 
   document.getElementById("btn-back-settings").addEventListener("click", () => {
     OT.Audio.click();
-    showOverlay("menu");
+    saveProgress();
+    showOverlay(state === "paused" ? "pause" : "menu");
   });
 
   document.getElementById("btn-return-menu").addEventListener("click", () => {
