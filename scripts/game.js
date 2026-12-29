@@ -34,6 +34,7 @@ OT.Game = (function () {
   let wind = { phase: "calm", timer: 6, dir: 1 };
   let levelTimer = 0;
   let heatLevel = 0;
+  let damageFlash = 0;
 
   function addFeedback(text, x, y, color) {
     feedbackPopups.push({
@@ -118,6 +119,7 @@ OT.Game = (function () {
     wind = { phase: "calm", timer: 6, dir: 1 };
     levelTimer = 0;
     heatLevel = 0;
+    damageFlash = 0;
 
     player = new OT.Player(levelData.spawn.x, levelData.spawn.y);
     updateHUD();
@@ -386,10 +388,17 @@ OT.Game = (function () {
       }
     }
 
+    if (damageFlash > 0) {
+      damageFlash = Math.max(0, damageFlash - dt * 2.5);
+    }
+
     // Check hazards
     for (const h of levelData.hazards) {
       if (OT.Utils.aabbOverlap(player, h)) {
-        player.takeDamage(35);
+        if (player.takeDamage(35)) {
+          damageFlash = 0.65;
+          addFeedback("-35 HP", player.x + player.w / 2, player.y - 10, "#ff4757");
+        }
       }
     }
 
@@ -473,6 +482,14 @@ OT.Game = (function () {
       ctx.fillText(f.text, f.x, f.y);
     }
     ctx.restore();
+
+    // Red damage flash vignette
+    if (damageFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 45, 65, ${damageFlash * 0.45})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
   }
 
   function loop(timestamp) {
