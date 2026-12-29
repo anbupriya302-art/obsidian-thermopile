@@ -92,6 +92,14 @@ OT.Game = (function () {
         timer: e.maxTime || 14,
         collected: false,
         ...e
+      })),
+      tokens: (raw.tokens || []).map((t) => ({
+        w: 16,
+        h: 16,
+        vy: 0,
+        collected: false,
+        dropCooldown: 0,
+        ...t
       }))
     };
 
@@ -175,6 +183,7 @@ OT.Game = (function () {
     player.update(dt, solidObstacles, canvas.width, canvas.height);
 
     // Update thermopile heat harvesting & interactions
+    let handledTokenKey = false;
     for (const t of levelData.thermopiles) {
       if (t.active && !t.harvested && t.heat < 100) {
         t.heat = Math.min(100, t.heat + 85 * dt);
@@ -196,6 +205,7 @@ OT.Game = (function () {
       if (nearT && OT.Input.tokenPressed() && t.active && t.heat >= 100 && !t.harvested) {
         t.harvested = true;
         player.energyTokens += 1;
+        handledTokenKey = true;
         OT.Audio.collect();
         addFeedback("+1 ENERGY TOKEN", t.x + t.w / 2, t.y - 14, "#2ed573");
       }
@@ -209,6 +219,7 @@ OT.Game = (function () {
         Math.abs(player.y + player.h - (d.y + d.h)) < 60;
 
       if (nearD && (OT.Input.tokenPressed() || OT.Input.interactPressed())) {
+        handledTokenKey = true;
         if (player.energyTokens > 0) {
           player.energyTokens -= 1;
           d.open = true;
@@ -218,6 +229,45 @@ OT.Game = (function () {
           OT.Audio.hurt();
           addFeedback("NEED ENERGY TOKEN", d.x + d.w / 2, d.y - 14, "#ff4757");
         }
+      }
+    }
+
+    // Drop token with F when not near a thermopile or door
+    if (!handledTokenKey && OT.Input.tokenPressed() && player.energyTokens > 0) {
+      player.energyTokens -= 1;
+      levelData.tokens.push({
+        x: player.x + player.w / 2 - 8,
+        y: player.y + 4,
+        w: 16,
+        h: 16,
+        vy: -140,
+        collected: false,
+        dropCooldown: 0.45
+      });
+      OT.Audio.click();
+      addFeedback("TOKEN DROPPED", player.x + player.w / 2, player.y - 10, "#ffb86c");
+    }
+
+    // Update world energy tokens (gravity, platform collision, pickup)
+    for (const tok of levelData.tokens) {
+      if (tok.collected) continue;
+      if (tok.dropCooldown > 0) tok.dropCooldown -= dt;
+
+      tok.vy = Math.min(500, tok.vy + 900 * dt);
+      tok.y += tok.vy * dt;
+      for (const p of levelData.platforms) {
+        if (!p.collapsed && OT.Utils.aabbOverlap(tok, p) && tok.vy > 0) {
+          tok.y = p.y - tok.h;
+          tok.vy = 0;
+        }
+      }
+
+      if (tok.dropCooldown <= 0 && OT.Utils.aabbOverlap(player, tok)) {
+        tok.collected = true;
+        player.energyTokens += 1;
+        player.triggerInteract();
+        OT.Audio.collect();
+        addFeedback("+1 TOKEN COLLECTED", tok.x + tok.w / 2, tok.y - 10, "#2ed573");
       }
     }
 
@@ -327,6 +377,9 @@ OT.Game = (function () {
     }
     for (const e of levelData.embers) {
       OT.Entities.drawCoolingEmber(ctx, e, time);
+    }
+    for (const tok of levelData.tokens) {
+      OT.Entities.drawToken(ctx, tok, time);
     }
 
     // Draw ember burst particles

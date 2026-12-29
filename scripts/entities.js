@@ -203,5 +203,27 @@ OT.Entities = {
     ctx.arc(0, 0, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+  },
+
+  drawToken(ctx, tok, time) {
+    if (tok.collected) return;
+    const bob = Math.sin(time * 0.006 + tok.x) * 3;
+    const cx = tok.x + tok.w / 2;
+    const cy = tok.y + tok.h / 2 + bob;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = "#2ed573";
+    ctx.shadowColor = "#2ed573";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 };
