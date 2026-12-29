@@ -4,6 +4,7 @@ OT.Level3 = {
   name: "Shattered Thermopile",
   bgTop: "#1a0b16",
   bgBottom: "#3d161b",
+  windStrength: 120,
   spawn: { x: 40, y: 430 },
   portal: { x: 890, y: 110, w: 38, h: 52 },
   platforms: [

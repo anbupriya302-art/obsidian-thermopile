@@ -4,6 +4,7 @@ OT.Level2 = {
   name: "Glasswind Crossing",
   bgTop: "#110d1c",
   bgBottom: "#301725",
+  windStrength: 95,
   spawn: { x: 40, y: 430 },
   portal: { x: 880, y: 150, w: 38, h: 52 },
   platforms: [

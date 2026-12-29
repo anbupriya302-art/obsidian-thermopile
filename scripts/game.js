@@ -61,6 +61,7 @@ OT.Game = (function () {
       bgTop: raw.bgTop || "#140e1f",
       bgBottom: raw.bgBottom || "#2a1629",
       disableWind: !!raw.disableWind,
+      windStrength: raw.windStrength || 120,
       spawn: { ...raw.spawn },
       portal: { ...raw.portal },
       platforms: raw.platforms.map((p) => ({
@@ -311,7 +312,7 @@ OT.Game = (function () {
       if (tok.dropCooldown > 0) tok.dropCooldown -= dt;
 
       if (wind.phase === "gust") {
-        tok.x += wind.dir * 120 * dt;
+        tok.x += wind.dir * levelData.windStrength * dt;
       }
 
       tok.vy = Math.min(500, tok.vy + 900 * dt);
