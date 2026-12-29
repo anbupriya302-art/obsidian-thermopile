@@ -37,12 +37,18 @@ OT.Input = (function () {
     right() {
       return this.isDown("ArrowRight") || this.isDown("KeyD");
     },
+    run() {
+      return this.isDown("ShiftLeft") || this.isDown("ShiftRight");
+    },
     jumpPressed() {
       return (
         this.wasPressed("Space") ||
         this.wasPressed("ArrowUp") ||
         this.wasPressed("KeyW")
       );
+    },
+    interactPressed() {
+      return this.wasPressed("KeyE");
     }
   };
 })();

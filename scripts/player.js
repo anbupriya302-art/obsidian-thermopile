@@ -5,7 +5,7 @@ OT.Player = class Player {
     this.spawnX = x;
     this.spawnY = y;
     this.w = 28;
-    this.h = 38;
+    this.h = 40;
     this.reset();
   }
 
@@ -14,31 +14,58 @@ OT.Player = class Player {
     this.y = this.spawnY;
     this.vx = 0;
     this.vy = 0;
-    this.speed = 270;
-    this.jumpForce = -520;
+    this.walkSpeed = 240;
+    this.runSpeed = 360;
+    this.jumpForce = -530;
     this.gravity = 1350;
     this.onGround = false;
     this.health = 100;
     this.maxHealth = 100;
     this.invulnTimer = 0;
+
+    // Animation state
+    this.facing = 1; // 1 = right, -1 = left
+    this.animState = "idle"; // idle, walk, run, jump, fall, interact
+    this.animTimer = 0;
+    this.interactTimer = 0;
+  }
+
+  triggerInteract() {
+    this.interactTimer = 0.28;
   }
 
   update(dt, platforms, canvasWidth, canvasHeight) {
     if (this.invulnTimer > 0) {
       this.invulnTimer -= dt;
     }
+    if (this.interactTimer > 0) {
+      this.interactTimer -= dt;
+    }
+    this.animTimer += dt;
 
     // Horizontal movement
     let move = 0;
     if (OT.Input.left()) move -= 1;
     if (OT.Input.right()) move += 1;
-    this.vx = move * this.speed;
+
+    if (move !== 0) {
+      this.facing = move;
+    }
+
+    const isRunning = OT.Input.run() && move !== 0;
+    const speed = isRunning ? this.runSpeed : this.walkSpeed;
+    this.vx = move * speed;
 
     // Jump
     if (OT.Input.jumpPressed() && this.onGround) {
       this.vy = this.jumpForce;
       this.onGround = false;
       OT.Audio.jump();
+    }
+
+    // Manual interact
+    if (OT.Input.interactPressed()) {
+      this.triggerInteract();
     }
 
     // Gravity
@@ -57,6 +84,10 @@ OT.Player = class Player {
 
     // Move Y & resolve collisions
     this.y += this.vy * dt;
+    if (this.y < 0) {
+      this.y = 0;
+      if (this.vy < 0) this.vy = 0;
+    }
     this.onGround = false;
     for (const p of platforms) {
       if (OT.Utils.aabbOverlap(this, p)) {
@@ -74,9 +105,20 @@ OT.Player = class Player {
       }
     }
 
-    // Fall off bottom
+    // Fall off bottom of playable environment
     if (this.y > canvasHeight + 40) {
       this.takeDamage(100);
+    }
+
+    // Update animation state
+    if (this.interactTimer > 0) {
+      this.animState = "interact";
+    } else if (!this.onGround) {
+      this.animState = this.vy < 0 ? "jump" : "fall";
+    } else if (Math.abs(this.vx) > 10) {
+      this.animState = isRunning ? "run" : "walk";
+    } else {
+      this.animState = "idle";
     }
   }
 
@@ -92,17 +134,83 @@ OT.Player = class Player {
     if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 12) % 2 === 0) {
       return;
     }
-    // Body
-    ctx.fillStyle = "#e8d5b7";
-    ctx.fillRect(this.x, this.y, this.w, this.h);
 
-    // Visor / Thermal core
+    const cx = this.x + this.w / 2;
+    const cy = this.y + this.h / 2;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(this.facing, 1);
+
+    // Animation offsets
+    let bob = 0;
+    let legSwing = 0;
+    let armSwing = 0;
+    let lean = 0;
+
+    if (this.animState === "idle") {
+      bob = Math.sin(this.animTimer * 3.5) * 1.5;
+    } else if (this.animState === "walk") {
+      bob = Math.abs(Math.sin(this.animTimer * 9)) * -2;
+      legSwing = Math.sin(this.animTimer * 9) * 5;
+      armSwing = -legSwing * 0.8;
+    } else if (this.animState === "run") {
+      bob = Math.abs(Math.sin(this.animTimer * 15)) * -3;
+      legSwing = Math.sin(this.animTimer * 15) * 8;
+      armSwing = -legSwing;
+      lean = 0.12;
+    } else if (this.animState === "jump") {
+      legSwing = -3;
+      armSwing = -7;
+    } else if (this.animState === "fall") {
+      legSwing = 3;
+      armSwing = -5;
+    } else if (this.animState === "interact") {
+      armSwing = -9;
+      lean = 0.08;
+    }
+
+    ctx.rotate(lean);
+
+    // Scarf / Cloak trailing behind
     ctx.fillStyle = "#ff6b35";
-    ctx.fillRect(this.x + 5, this.y + 8, this.w - 10, 8);
+    const scarfWave = Math.sin(this.animTimer * 8) * 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -4 + bob);
+    ctx.lineTo(-16 - (this.animState === "run" ? 5 : 0), 2 + scarfWave);
+    ctx.lineTo(-13, 8 + scarfWave);
+    ctx.lineTo(-5, 2 + bob);
+    ctx.closePath();
+    ctx.fill();
 
-    // Trim
-    ctx.strokeStyle = "#4a355c";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(this.x, this.y, this.w, this.h);
+    // Back leg
+    ctx.fillStyle = "#2b1d38";
+    ctx.fillRect(-5 - legSwing * 0.5, 8, 6, 11);
+
+    // Front leg
+    ctx.fillStyle = "#3e2b52";
+    ctx.fillRect(0 + legSwing * 0.5, 8, 6, 11);
+
+    // Torso (adventurer coat)
+    ctx.fillStyle = "#4a355c";
+    ctx.fillRect(-8, -6 + bob, 16, 16);
+
+    // Thermal core chestplate
+    ctx.fillStyle = "#ff9f43";
+    ctx.fillRect(-3, -2 + bob, 6, 6);
+
+    // Head / Obsidian Hood
+    ctx.fillStyle = "#261a33";
+    ctx.fillRect(-8, -19 + bob, 16, 13);
+
+    // Glowing Visor
+    ctx.fillStyle = this.animState === "interact" ? "#2ed573" : "#ff9f43";
+    ctx.fillRect(0, -15 + bob, 7, 4);
+
+    // Front arm
+    ctx.fillStyle = "#d6c8e0";
+    ctx.fillRect(2 + armSwing * 0.4, -4 + bob + (this.animState === "interact" ? -3 : 0), 5, 10);
+
+    ctx.restore();
   }
 };

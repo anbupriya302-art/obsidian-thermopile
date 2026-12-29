@@ -114,6 +114,7 @@ OT.Game = (function () {
     for (const c of levelData.crystals) {
       if (!c.collected && OT.Utils.aabbOverlap(player, c)) {
         c.collected = true;
+        player.triggerInteract();
         OT.Audio.collect();
       }
     }
