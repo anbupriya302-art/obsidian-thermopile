@@ -49,6 +49,9 @@ OT.Input = (function () {
     },
     interactPressed() {
       return this.wasPressed("KeyE");
+    },
+    tokenPressed() {
+      return this.wasPressed("KeyF");
     }
   };
 })();

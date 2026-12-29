@@ -28,6 +28,11 @@ OT.Player = class Player {
     this.animState = "idle"; // idle, walk, run, jump, fall, interact
     this.animTimer = 0;
     this.interactTimer = 0;
+
+    // Smooth platformer feel
+    this.coyoteTimer = 0;
+    this.jumpBufferTimer = 0;
+    this.energyTokens = 0;
   }
 
   triggerInteract() {
@@ -43,7 +48,7 @@ OT.Player = class Player {
     }
     this.animTimer += dt;
 
-    // Horizontal movement
+    // Horizontal movement with smooth acceleration/deceleration
     let move = 0;
     if (OT.Input.left()) move -= 1;
     if (OT.Input.right()) move += 1;
@@ -53,18 +58,56 @@ OT.Player = class Player {
     }
 
     const isRunning = OT.Input.run() && move !== 0;
-    const speed = isRunning ? this.runSpeed : this.walkSpeed;
-    this.vx = move * speed;
+    const targetVx = move * (isRunning ? this.runSpeed : this.walkSpeed);
+    const accel = this.onGround ? 2200 : 1500;
+    const decel = this.onGround ? 2600 : 900;
 
-    // Jump
-    if (OT.Input.jumpPressed() && this.onGround) {
+    if (move !== 0) {
+      if (this.vx < targetVx) {
+        this.vx = Math.min(targetVx, this.vx + accel * dt);
+      } else if (this.vx > targetVx) {
+        this.vx = Math.max(targetVx, this.vx - accel * dt);
+      }
+    } else {
+      if (this.vx > 0) {
+        this.vx = Math.max(0, this.vx - decel * dt);
+      } else if (this.vx < 0) {
+        this.vx = Math.min(0, this.vx + decel * dt);
+      }
+    }
+
+    // Coyote time & Jump buffer
+    if (this.onGround) {
+      this.coyoteTimer = 0.1;
+    } else if (this.coyoteTimer > 0) {
+      this.coyoteTimer -= dt;
+    }
+
+    if (OT.Input.jumpPressed()) {
+      this.jumpBufferTimer = 0.12;
+    } else if (this.jumpBufferTimer > 0) {
+      this.jumpBufferTimer -= dt;
+    }
+
+    if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
       this.vy = this.jumpForce;
       this.onGround = false;
+      this.coyoteTimer = 0;
+      this.jumpBufferTimer = 0;
       OT.Audio.jump();
     }
 
-    // Manual interact
-    if (OT.Input.interactPressed()) {
+    // Variable jump height (release jump early for shorter hop)
+    const holdingJump =
+      OT.Input.isDown("Space") ||
+      OT.Input.isDown("ArrowUp") ||
+      OT.Input.isDown("KeyW");
+    if (!holdingJump && this.vy < -180) {
+      this.vy += this.gravity * 1.4 * dt;
+    }
+
+    // Manual interact (E) & token collect/release (F)
+    if (OT.Input.interactPressed() || OT.Input.tokenPressed()) {
       this.triggerInteract();
     }
 
