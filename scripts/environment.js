@@ -103,6 +103,27 @@ OT.Environment = (function () {
     ctx.lineTo(width, height);
     ctx.closePath();
     ctx.fill();
+
+    // Animated lava flow bubbles & heat shimmer
+    for (let i = 0; i < 6; i++) {
+      const bx = ((i * 170 + time * 0.025) % width);
+      const by = lavaY + 4 + Math.sin(time * 0.006 + i * 2) * 2;
+      const br = 3 + Math.abs(Math.sin(time * 0.004 + i)) * 3;
+      ctx.fillStyle = "rgba(255, 220, 120, 0.55)";
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rising smoke wisps from lava horizon
+    ctx.fillStyle = "rgba(40, 24, 48, 0.18)";
+    for (let i = 0; i < 5; i++) {
+      const sx = ((i * 210 + Math.sin(time * 0.001 + i) * 30) % width + width) % width;
+      const sy = lavaY - 20 - ((time * 0.03 + i * 40) % 90);
+      ctx.beginPath();
+      ctx.arc(sx, sy, 22 + Math.sin(time * 0.002 + i) * 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function render(ctx, width, height, cameraX, time, levelData, wind) {
