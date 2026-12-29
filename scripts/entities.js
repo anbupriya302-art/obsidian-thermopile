@@ -1,24 +1,70 @@
 window.OT = window.OT || {};
 
 OT.Entities = {
-  drawPlatform(ctx, p) {
-    // Dark obsidian body
-    ctx.fillStyle = p.moving ? "#2c1e3d" : "#181124";
-    ctx.fillRect(p.x, p.y, p.w, p.h);
+  drawPlatform(ctx, p, time) {
+    if (p.collapsed) return;
 
-    // Glassy obsidian facet highlight
-    ctx.fillStyle = "rgba(155, 114, 207, 0.14)";
-    ctx.beginPath();
-    ctx.moveTo(p.x + 6, p.y + 4);
-    ctx.lineTo(p.x + p.w * 0.45, p.y + 4);
-    ctx.lineTo(p.x + p.w * 0.3, p.y + p.h);
-    ctx.lineTo(p.x + 6, p.y + p.h);
-    ctx.closePath();
-    ctx.fill();
+    const type = p.type || (p.moving ? "moving" : "obsidian");
+    let shakeX = 0;
+    if (type === "unstable" && p.triggered) {
+      shakeX = Math.sin((time || 0) * 0.08) * 2.5;
+    }
 
-    // Top edge rim
-    ctx.fillStyle = p.moving ? "#ff9f43" : "#6c4b8f";
-    ctx.fillRect(p.x, p.y, p.w, 4);
+    const px = p.x + shakeX;
+    const py = p.y;
+
+    if (type === "rocky") {
+      // Rough volcanic basalt surface
+      ctx.fillStyle = "#2b232a";
+      ctx.fillRect(px, py, p.w, p.h);
+      ctx.fillStyle = "#473a42";
+      for (let x = 6; x < p.w - 10; x += 18) {
+        ctx.fillRect(px + x, py + 6, 10, 5);
+      }
+      ctx.fillStyle = "#7a6670";
+      ctx.fillRect(px, py, p.w, 4);
+    } else if (type === "lava") {
+      // Dangerous glowing lava platform
+      ctx.fillStyle = "#3b1214";
+      ctx.fillRect(px, py, p.w, p.h);
+      ctx.fillStyle = "#ff4500";
+      ctx.fillRect(px, py, p.w, 5);
+      ctx.fillStyle = "#ff9f43";
+      for (let x = 8; x < p.w - 12; x += 22) {
+        ctx.fillRect(px + x, py + 9, 12, 3);
+      }
+    } else if (type === "unstable") {
+      // Unstable translucent glass ledge
+      ctx.fillStyle = p.triggered ? "rgba(255, 107, 53, 0.35)" : "rgba(120, 200, 255, 0.28)";
+      ctx.fillRect(px, py, p.w, p.h);
+      ctx.strokeStyle = p.triggered ? "#ff6b35" : "#74d4ff";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px, py, p.w, p.h);
+      // Cracks
+      ctx.beginPath();
+      ctx.moveTo(px + p.w * 0.3, py);
+      ctx.lineTo(px + p.w * 0.4, py + p.h * 0.6);
+      ctx.lineTo(px + p.w * 0.55, py + p.h);
+      ctx.stroke();
+    } else {
+      // Dark obsidian glass (solid or moving)
+      ctx.fillStyle = p.moving ? "#2c1e3d" : "#181124";
+      ctx.fillRect(px, py, p.w, p.h);
+
+      // Glassy obsidian facet highlight
+      ctx.fillStyle = "rgba(155, 114, 207, 0.16)";
+      ctx.beginPath();
+      ctx.moveTo(px + 6, py + 4);
+      ctx.lineTo(px + p.w * 0.45, py + 4);
+      ctx.lineTo(px + p.w * 0.3, py + p.h);
+      ctx.lineTo(px + 6, py + p.h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Top edge rim
+      ctx.fillStyle = p.moving ? "#ff9f43" : "#6c4b8f";
+      ctx.fillRect(px, py, p.w, 4);
+    }
   },
 
   drawHazard(ctx, h) {

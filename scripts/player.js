@@ -119,6 +119,7 @@ OT.Player = class Player {
     this.x += this.vx * dt;
     this.x = OT.Utils.clamp(this.x, 0, canvasWidth - this.w);
     for (const p of platforms) {
+      if (p.collapsed) continue;
       if (OT.Utils.aabbOverlap(this, p)) {
         if (this.vx > 0) this.x = p.x - this.w;
         else if (this.vx < 0) this.x = p.x + p.w;
@@ -133,6 +134,7 @@ OT.Player = class Player {
     }
     this.onGround = false;
     for (const p of platforms) {
+      if (p.collapsed) continue;
       if (OT.Utils.aabbOverlap(this, p)) {
         if (this.vy > 0) {
           this.y = p.y - this.h;
@@ -140,6 +142,12 @@ OT.Player = class Player {
           this.onGround = true;
           if (p.dx) {
             this.x = OT.Utils.clamp(this.x + p.dx, 0, canvasWidth - this.w);
+          }
+          if (p.type === "unstable" && !p.triggered) {
+            p.triggered = true;
+          }
+          if (p.type === "lava" || p.dangerous) {
+            this.takeDamage(25);
           }
         } else if (this.vy < 0) {
           this.y = p.y + p.h;

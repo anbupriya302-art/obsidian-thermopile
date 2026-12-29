@@ -49,7 +49,11 @@ OT.Game = (function () {
         startX: p.x,
         startY: p.y,
         dir: 1,
-        dx: 0
+        dx: 0,
+        triggered: false,
+        collapsed: false,
+        collapseTimer: p.collapseDelay || 0.65,
+        respawnTimer: 2.5
       })),
       hazards: raw.hazards.map((h) => ({ ...h })),
       crystals: raw.crystals.map((c) => ({ ...c, w: 18, h: 20, collected: false }))
@@ -71,7 +75,7 @@ OT.Game = (function () {
   function updateMovingPlatforms(dt) {
     for (const p of levelData.platforms) {
       p.dx = 0;
-      if (p.moving && p.rangeX) {
+      if (p.moving && p.rangeX && !p.collapsed) {
         const prevX = p.x;
         p.x += p.speed * p.dir * dt;
         if (p.x > p.startX + p.rangeX) {
@@ -82,6 +86,23 @@ OT.Game = (function () {
           p.dir = 1;
         }
         p.dx = p.x - prevX;
+      }
+
+      if (p.type === "unstable") {
+        if (p.triggered && !p.collapsed) {
+          p.collapseTimer -= dt;
+          if (p.collapseTimer <= 0) {
+            p.collapsed = true;
+            p.respawnTimer = 2.5;
+          }
+        } else if (p.collapsed) {
+          p.respawnTimer -= dt;
+          if (p.respawnTimer <= 0) {
+            p.collapsed = false;
+            p.triggered = false;
+            p.collapseTimer = p.collapseDelay || 0.65;
+          }
+        }
       }
     }
   }
@@ -157,7 +178,7 @@ OT.Game = (function () {
     OT.Environment.render(ctx, canvas.width, canvas.height, cameraX, time, levelData);
 
     for (const p of levelData.platforms) {
-      OT.Entities.drawPlatform(ctx, p);
+      OT.Entities.drawPlatform(ctx, p, time);
     }
     for (const h of levelData.hazards) {
       OT.Entities.drawHazard(ctx, h);
