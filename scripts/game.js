@@ -29,6 +29,7 @@ OT.Game = (function () {
   let lastTime = 0;
   let feedbackPopups = [];
   let emberBursts = [];
+  let wind = { phase: "calm", timer: 6, dir: 1 };
 
   function addFeedback(text, x, y, color) {
     feedbackPopups.push({
@@ -105,6 +106,7 @@ OT.Game = (function () {
 
     feedbackPopups = [];
     emberBursts = [];
+    wind = { phase: "calm", timer: 6, dir: 1 };
 
     player = new OT.Player(levelData.spawn.x, levelData.spawn.y);
     updateHUD();
@@ -172,9 +174,25 @@ OT.Game = (function () {
       showOverlay(null);
     }
 
-    OT.Environment.update(dt, canvas.width, canvas.height);
+    OT.Environment.update(dt, canvas.width, canvas.height, wind);
 
     if (state !== "playing") return;
+
+    // Periodic wind gust cycle
+    wind.timer -= dt;
+    if (wind.timer <= 0) {
+      if (wind.phase === "calm") {
+        wind.phase = "warning";
+        wind.timer = 2.2;
+        wind.dir = Math.random() < 0.5 ? 1 : -1;
+      } else if (wind.phase === "warning") {
+        wind.phase = "gust";
+        wind.timer = 3.5;
+      } else {
+        wind.phase = "calm";
+        wind.timer = 6.0;
+      }
+    }
 
     updateMovingPlatforms(dt);
     const solidObstacles = levelData.platforms.concat(
@@ -248,10 +266,14 @@ OT.Game = (function () {
       addFeedback("TOKEN DROPPED", player.x + player.w / 2, player.y - 10, "#ffb86c");
     }
 
-    // Update world energy tokens (gravity, platform collision, pickup)
+    // Update world energy tokens (wind push, gravity, platform collision, pickup)
     for (const tok of levelData.tokens) {
       if (tok.collected) continue;
       if (tok.dropCooldown > 0) tok.dropCooldown -= dt;
+
+      if (wind.phase === "gust") {
+        tok.x += wind.dir * 120 * dt;
+      }
 
       tok.vy = Math.min(500, tok.vy + 900 * dt);
       tok.y += tok.vy * dt;
@@ -358,7 +380,7 @@ OT.Game = (function () {
     if (!levelData) return;
 
     const cameraX = state === "playing" && player ? player.x * 0.35 : time * 0.025;
-    OT.Environment.render(ctx, canvas.width, canvas.height, cameraX, time, levelData);
+    OT.Environment.render(ctx, canvas.width, canvas.height, cameraX, time, levelData, wind);
 
     for (const p of levelData.platforms) {
       OT.Entities.drawPlatform(ctx, p, time);

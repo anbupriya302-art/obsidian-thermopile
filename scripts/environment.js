@@ -33,20 +33,23 @@ OT.Environment = (function () {
     }
   }
 
-  function update(dt, width, height) {
+  function update(dt, width, height, wind) {
     if (ashParticles.length === 0) {
       initParticles(width, height);
     }
 
+    const windVx = wind && wind.phase === "gust" ? wind.dir * 160 : 0;
+
     for (const a of ashParticles) {
-      a.x += a.vx * dt;
+      a.x += (a.vx + windVx) * dt;
       a.y += a.vy * dt;
       if (a.x < -10) a.x = width + 10;
+      if (a.x > width + 10) a.x = -10;
       if (a.y < -10) a.y = height + 10;
     }
 
     for (const e of embers) {
-      e.x += (e.vx + Math.sin(e.phase) * 10) * dt;
+      e.x += (e.vx + windVx * 0.7 + Math.sin(e.phase) * 10) * dt;
       e.y += e.vy * dt;
       e.phase += dt * 3;
       if (e.y < -10) {
@@ -102,7 +105,7 @@ OT.Environment = (function () {
     ctx.fill();
   }
 
-  function render(ctx, width, height, cameraX, time, levelData) {
+  function render(ctx, width, height, cameraX, time, levelData, wind) {
     // 1. Sky gradient
     const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
     skyGrad.addColorStop(0, (levelData && levelData.bgTop) || "#120c1c");
@@ -174,6 +177,32 @@ OT.Environment = (function () {
       ctx.beginPath();
       ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // 6. Wind gust streaks & warning indicator
+    if (wind && wind.phase === "gust") {
+      ctx.save();
+      ctx.strokeStyle = "rgba(220, 205, 240, 0.22)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 10; i++) {
+        const y = ((i * 53 + time * 0.04) % (height - 40)) + 20;
+        const x = ((time * 0.45 * wind.dir + i * 130) % width + width) % width;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + wind.dir * 55, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (wind && wind.phase === "warning") {
+      const pulse = 0.55 + Math.sin(time * 0.015) * 0.45;
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = "#ff9f43";
+      ctx.font = "bold 14px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      const arrow = wind.dir > 0 ? ">>>" : "<<<";
+      ctx.fillText(`WIND GUST APPROACHING ${arrow}`, width / 2, 28);
       ctx.restore();
     }
   }
