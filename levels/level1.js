@@ -26,5 +26,10 @@ OT.Level1 = {
   ],
   doors: [
     { x: 780, y: 154 }
+  ],
+  embers: [
+    { x: 200, y: 455, energy: 25, maxTime: 16 },
+    { x: 510, y: 415, energy: 30, maxTime: 14 },
+    { x: 640, y: 355, energy: 35, maxTime: 12 }
   ]
 };

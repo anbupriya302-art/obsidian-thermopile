@@ -167,5 +167,41 @@ OT.Entities = {
     // Energy lock indicator
     ctx.fillStyle = "#ff4757";
     ctx.fillRect(d.x + d.w / 2 - 4, d.y + d.h / 2 - 6, 8, 12);
+  },
+
+  drawCoolingEmber(ctx, e, time) {
+    if (e.collected) return;
+    const cx = e.x + e.w / 2;
+    const cy = e.y + e.h / 2;
+    const ratio = Math.max(0, e.timer / e.maxTime);
+    const active = ratio > 0;
+
+    ctx.save();
+    // Remaining heat ring indicator
+    if (active) {
+      ctx.strokeStyle = "rgba(255, 159, 67, 0.3)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = ratio > 0.35 ? "#ff9f43" : "#ff4757";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+      ctx.stroke();
+    }
+
+    // Ember core
+    const pulse = active ? 1 + Math.sin(time * 0.008 + e.x) * 0.15 : 1;
+    ctx.translate(cx, cy);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = active ? (ratio > 0.35 ? "#ff9f43" : "#ff4757") : "#574b54";
+    ctx.shadowColor = active ? "#ff5500" : "transparent";
+    ctx.shadowBlur = active ? 12 * ratio : 0;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 };

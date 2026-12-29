@@ -28,6 +28,7 @@ OT.Game = (function () {
   let player = null;
   let lastTime = 0;
   let feedbackPopups = [];
+  let emberBursts = [];
 
   function addFeedback(text, x, y, color) {
     feedbackPopups.push({
@@ -82,10 +83,20 @@ OT.Game = (function () {
         h: 76,
         open: false,
         ...d
+      })),
+      embers: (raw.embers || []).map((e) => ({
+        w: 20,
+        h: 20,
+        energy: e.energy || 25,
+        maxTime: e.maxTime || 14,
+        timer: e.maxTime || 14,
+        collected: false,
+        ...e
       }))
     };
 
     feedbackPopups = [];
+    emberBursts = [];
 
     player = new OT.Player(levelData.spawn.x, levelData.spawn.y);
     updateHUD();
@@ -210,6 +221,40 @@ OT.Game = (function () {
       }
     }
 
+    // Update cooling embers
+    for (const e of levelData.embers) {
+      if (e.collected) continue;
+      if (e.timer > 0) {
+        e.timer = Math.max(0, e.timer - dt);
+      }
+      if (e.timer > 0 && OT.Utils.aabbOverlap(player, e)) {
+        e.collected = true;
+        player.triggerInteract();
+        OT.Audio.collect();
+        addFeedback(`+${e.energy} HEAT`, e.x + e.w / 2, e.y - 10, "#ff9f43");
+        for (let i = 0; i < 10; i++) {
+          const angle = (Math.PI * 2 * i) / 10;
+          emberBursts.push({
+            x: e.x + e.w / 2,
+            y: e.y + e.h / 2,
+            vx: Math.cos(angle) * (40 + Math.random() * 50),
+            vy: Math.sin(angle) * (40 + Math.random() * 50),
+            life: 0.45
+          });
+        }
+      }
+    }
+
+    // Update ember burst particles
+    for (let i = emberBursts.length - 1; i >= 0; i--) {
+      emberBursts[i].x += emberBursts[i].vx * dt;
+      emberBursts[i].y += emberBursts[i].vy * dt;
+      emberBursts[i].life -= dt;
+      if (emberBursts[i].life <= 0) {
+        emberBursts.splice(i, 1);
+      }
+    }
+
     // Update floating feedback popups
     for (let i = feedbackPopups.length - 1; i >= 0; i--) {
       feedbackPopups[i].y -= 28 * dt;
@@ -279,6 +324,17 @@ OT.Game = (function () {
     }
     for (const c of levelData.crystals) {
       OT.Entities.drawCrystal(ctx, c, time);
+    }
+    for (const e of levelData.embers) {
+      OT.Entities.drawCoolingEmber(ctx, e, time);
+    }
+
+    // Draw ember burst particles
+    for (const b of emberBursts) {
+      ctx.fillStyle = `rgba(255, 159, 67, ${b.life * 2})`;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 3, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     const allCollected = levelData.crystals.every((c) => c.collected);

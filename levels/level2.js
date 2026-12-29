@@ -23,5 +23,9 @@ OT.Level2 = {
     { x: 600, y: 340 },
     { x: 380, y: 260 },
     { x: 640, y: 180 }
+  ],
+  embers: [
+    { x: 140, y: 455, energy: 25, maxTime: 15 },
+    { x: 540, y: 345, energy: 30, maxTime: 12 }
   ]
 };
